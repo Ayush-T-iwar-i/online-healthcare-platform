@@ -27,7 +27,12 @@ export const authenticate = (req: Request, res: Response, next: NextFunction): v
   }
   try {
     const token = authHeader.split(' ')[1];
-    const payload = jwt.verify(token, env.JWT_PUBLIC_KEY) as JwtPayload;
+    // FIX: use JWT_ACCESS_SECRET (same key auth-service uses to sign)
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as JwtPayload;
+    if (payload.type !== 'access') {
+      res.status(401).json({ success: false, error: { code: 'AUTH_INVALID_TOKEN', message: 'Not an access token', timestamp: new Date().toISOString() } });
+      return;
+    }
     req.user = payload;
     next();
   } catch {

@@ -44,11 +44,13 @@ export class DoctorRepository {
     const total = parseInt(countResult.rows[0].count, 10);
     const page = filters.page || 1;
     const limit = filters.limit || 20;
+    const limitIdx = idx++;
+    const offsetIdx = idx++;
     const dataResult = await query(
       `SELECT d.*, u.first_name, u.last_name, h.name AS hospital_name
        FROM doctors d JOIN users u ON u.user_id = d.user_id
        LEFT JOIN hospitals h ON h.hospital_id = d.hospital_id
-       ${where} ORDER BY d.avg_rating DESC LIMIT $${idx++} OFFSET $${idx++}`,
+       ${where} ORDER BY d.avg_rating DESC LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       [...values, limit, (page - 1) * limit]
     );
     return { doctors: dataResult.rows, total };

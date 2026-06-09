@@ -2,7 +2,8 @@ import crypto from 'crypto';
 import { env } from '../config/env';
 
 export const generateOtp = (): string => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  // FIX: use crypto.randomInt for cryptographically secure OTP generation
+  return crypto.randomInt(100000, 1000000).toString();
 };
 
 export const hashOtp = (otp: string, phone: string): string => {

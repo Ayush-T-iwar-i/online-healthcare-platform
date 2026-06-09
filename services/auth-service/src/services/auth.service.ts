@@ -83,6 +83,10 @@ export class AuthService {
     return { accessToken, refreshToken: refreshTokenValue, expiresIn: 15 * 60 };
   }
 
+  async revokeSession(userId: string, deviceId: string): Promise<void> {
+    await redisDel(SESSION_KEY(userId, deviceId));
+  }
+
   verifyAccessToken(token: string): AccessTokenPayload {
     try {
       return jwt.verify(token, env.JWT_ACCESS_SECRET) as AccessTokenPayload;

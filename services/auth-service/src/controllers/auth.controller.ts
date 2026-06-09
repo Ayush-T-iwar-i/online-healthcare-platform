@@ -41,7 +41,17 @@ export const verifyOtp = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const logout = async (req: Request, res: Response): Promise<void> => {
-  res.status(200).json({ success: true, data: { message: 'Logged out successfully' } });
+  try {
+    // Clear session from Redis so the token is truly invalidated
+    const userId = req.user!.userId;
+    const deviceId = req.headers['x-device-id'] as string | undefined;
+    if (deviceId) {
+      await authService.revokeSession(userId, deviceId);
+    }
+    res.status(200).json({ success: true, data: { message: 'Logged out successfully' } });
+  } catch (err: unknown) {
+    handleError(err, res);
+  }
 };
 
 const handleError = (err: unknown, res: Response): void => {

@@ -26,12 +26,17 @@ export const connectDatabase = async (): Promise<void> => {
 
 export const query = async (text: string, params?: unknown[]) => {
   const start = Date.now();
-  const result = await pool.query(text, params);
-  const duration = Date.now() - start;
-  if (duration > 1000) {
-    logger.warn('Slow query', { text, duration });
+  try {
+    const result = await pool.query(text, params);
+    const duration = Date.now() - start;
+    if (duration > 1000) {
+      logger.warn('Slow query', { text, duration });
+    }
+    return result;
+  } catch (err) {
+    logger.error('Database query error', { text, error: (err as Error).message });
+    throw err;
   }
-  return result;
 };
 
 export const getClient = () => pool.connect();

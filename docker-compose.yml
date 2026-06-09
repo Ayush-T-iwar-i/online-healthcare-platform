@@ -77,7 +77,7 @@ services:
       PORT: 3002
       DATABASE_URL: postgresql://hp_user:hp_password@postgres:5432/healthcare_db
       REDIS_URL: redis://:hp_redis_password@redis:6379
-      JWT_PUBLIC_KEY: dev_jwt_public_key
+      JWT_ACCESS_SECRET: dev_access_secret_change_in_production
     depends_on:
       postgres:
         condition: service_healthy
