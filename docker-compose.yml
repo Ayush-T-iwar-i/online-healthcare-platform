@@ -1,0 +1,88 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: hp_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hp_user
+      POSTGRES_PASSWORD: hp_password
+      POSTGRES_DB: healthcare_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hp_user -d healthcare_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:7-jammy
+    container_name: hp_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: hp_user
+      MONGO_INITDB_ROOT_PASSWORD: hp_password
+      MONGO_INITDB_DATABASE: healthcare_db
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: hp_redis
+    restart: unless-stopped
+    command: redis-server --requirepass hp_redis_password
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: hp_auth
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://hp_user:hp_password@postgres:5432/healthcare_db
+      REDIS_URL: redis://:hp_redis_password@redis:6379
+      JWT_ACCESS_SECRET: dev_access_secret_change_in_production
+      JWT_REFRESH_SECRET: dev_refresh_secret_change_in_production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: hp_user
+    restart: unless-stopped
+    ports:
+      - '3002:3002'
+    environment:
+      NODE_ENV: development
+      PORT: 3002
+      DATABASE_URL: postgresql://hp_user:hp_password@postgres:5432/healthcare_db
+      REDIS_URL: redis://:hp_redis_password@redis:6379
+      JWT_PUBLIC_KEY: dev_jwt_public_key
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  mongodb_data:
+  redis_data:

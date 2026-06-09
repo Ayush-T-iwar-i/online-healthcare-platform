@@ -1,0 +1,33 @@
+{
+  "name": "healthcare-platform",
+  "version": "1.0.0",
+  "description": "Digital Healthcare Ecosystem - Complete Platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "dev:auth": "turbo run dev --filter=auth-service",
+    "dev:user": "turbo run dev --filter=user-service",
+    "dev:all-services": "turbo run dev --filter=./services/*",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "devDependencies": {
+    "turbo": "^1.12.4",
+    "typescript": "^5.3.3",
+    "prettier": "^3.2.5",
+    "@types/node": "^20.11.5"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
